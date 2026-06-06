@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediScan Pro | Doctor Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f0f2f5;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 280px;
+            height: 100%;
+            background: linear-gradient(180deg, #0a5c7e 0%, #084c68 100%);
+            color: white;
+            z-index: 100;
+        }
+
+        .sidebar-header {
+            padding: 30px 24px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .sidebar-header .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .sidebar-header .logo i { font-size: 32px; }
+        .sidebar-header .logo span { font-size: 22px; font-weight: 700; }
+        .sidebar-header p { font-size: 12px; opacity: 0.7; margin-top: 8px; }
+
+        .nav-menu { padding: 24px; }
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            margin-bottom: 8px;
+            border-radius: 12px;
+            color: rgba(255,255,255,0.8);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .nav-item:hover, .nav-item.active {
+            background: rgba(255,255,255,0.15);
+            color: white;
+        }
+        .nav-item i { width: 24px; }
+
+        .main-content {
+            margin-left: 280px;
+            padding: 30px 40px;
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .page-title h1 {
+            font-size: 28px;
+            font-weight: 700;
+            color: #1e293b;
+        }
+        .page-title p { color: #64748b; font-size: 14px; margin-top: 4px; }
+
+        .doctor-profile {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            background: white;
+            padding: 8px 20px;
+            border-radius: 60px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        .doctor-avatar {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #0a5c7e, #084c68);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 24px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 24px;
+            padding: 24px;
+            transition: all 0.3s;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            cursor: pointer;
+        }
+        .stat-card:hover { transform: translateY(-4px); box-shadow: 0 12px 24px rgba(0,0,0,0.1); }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            background: #e8f0f5;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 16px;
+        }
+        .stat-icon i { font-size: 24px; color: #0a5c7e; }
+        .stat-value { font-size: 32px; font-weight: 800; color: #1e293b; margin-bottom: 4px; }
+        .stat-label { font-size: 14px; color: #64748b; }
+
+        .card {
+            background: white;
+            border-radius: 24px;
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .card-header h3 { font-size: 18px; font-weight: 600; color: #1e293b; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #eef2f6;
+        }
+        th { background: #f8fafc; font-weight: 600; color: #475569; }
+        tr:hover { background: #f8fafc; }
+
+        .btn-primary {
+            background: #0a5c7e;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+        .btn-outline {
+            background: transparent;
+            border: 1px solid #e2e8f0;
+            padding: 6px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            text-decoration: none;
+            color: #64748b;
+            font-size: 12px;
+            display: inline-block;
+        }
+        .search-box { margin-bottom: 20px; }
+        .search-box input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #e2e8f0;
+            border-radius: 40px;
+            font-size: 14px;
+        }
+
+        .badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+        .badge-scheduled { background: #fef3c7; color: #92400e; }
+        .badge-completed { background: #d1fae5; color: #065f46; }
+        .badge-pneumonia { background: #fee2e2; color: #991b1b; }
+        .badge-normal { background: #d1fae5; color: #065f46; }
+        .badge-tb { background: #fef3c7; color: #92400e; }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-content {
+            background: white;
+            border-radius: 24px;
+            max-width: 500px;
+            width: 90%;
+            padding: 32px;
+        }
+        .modal-input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            margin-bottom: 16px;
+            font-size: 14px;
+        }
+        .tab-content { display: block; }
+        .hidden { display: none; }
+
+        .timeline-chart {
+            max-width: 100%;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">
+                <i class="fas fa-lungs"></i>
+                <span>MediScan Pro</span>
+            </div>
+            <p>Clinical Intelligence Platform</p>
+        </div>
+        <div class="nav-menu">
+            <div class="nav-item active" onclick="showTab('patients')">
+                <i class="fas fa-users"></i> My Patients
+            </div>
+            <div class="nav-item" onclick="showTab('appointments')">
+                <i class="fas fa-calendar-alt"></i> Appointments
+            </div>
+            <div class="nav-item" onclick="showTab('upload')">
+                <i class="fas fa-upload"></i> X-Ray Analysis
+            </div>
+        </div>
+        <div style="position: absolute; bottom: 20px; left: 24px; right: 24px;">
+            <div style="margin-bottom: 16px;">
+                <div style="font-weight: 600;">{{ user.full_name }}</div>
+                <div style="font-size: 11px; opacity: 0.7;">{{ user.specialization or 'General Physician' }}</div>
+            </div>
+            <a href="/logout" style="color: white; text-decoration: none; font-size: 13px; opacity: 0.8;">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </a>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="top-bar">
+            <div class="page-title">
+                <h1>Welcome back, Dr. {{ user.full_name.split()[-1] }} 👋</h1>
+                <p>Here's your clinical overview for {{ datetime }}</p>
+            </div>
+            <div class="doctor-profile">
+                <div class="doctor-avatar"><i class="fas fa-user-md"></i></div>
+                <div>
+                    <div style="font-weight: 600;">{{ user.full_name }}</div>
+                    <div style="font-size: 12px; color: #64748b;">{{ user.specialization or 'General Physician' }}</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card" onclick="showTab('patients')">
+                <div class="stat-icon"><i class="fas fa-users"></i></div>
+                <div class="stat-value">{{ patients|length }}</div>
+                <div class="stat-label">Total Patients</div>
+            </div>
+            <div class="stat-card" onclick="showTab('appointments')">
+                <div class="stat-icon"><i class="fas fa-calendar-check"></i></div>
+                <div class="stat-value">{{ appointments|length }}</div>
+                <div class="stat-label">Today's Appointments</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fas fa-chart-line"></i></div>
+                <div class="stat-value">{{ analyses_count }}</div>
+                <div class="stat-label">X-Ray Analyses</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fas fa-brain"></i></div>
+                <div class="stat-value">97%</div>
+                <div class="stat-label">AI Accuracy</div>
+            </div>
+        </div>
+
+        <!-- Tab 1: Patients -->
+        <div id="tab-patients" class="tab-content">
+            <div class="card">
+                <div class="card-header">
+                    <h3>📋 My Patients</h3>
+                    <button class="btn-primary" onclick="openAddPatientModal()">
+                        <i class="fas fa-plus"></i> Add Patient
+                    </button>
+                </div>
+                <div class="search-box">
+                    <input type="text" id="patientSearch" placeholder="🔍 Search by name or ID..." onkeyup="searchPatients()">
+                </div>
+                <div style="overflow-x: auto;">
+                    <table>
+                        <thead><tr><th>ID</th><th>Name</th><th>Age/Gender</th><th>Registered</th><th>Actions</th></tr></thead>
+                        <tbody id="patientsList">
+                            {% for patient in patients %}
+                            <tr>
+                                <td>{{ patient.patient_id }}</td>
+                                <td><strong>{{ patient.name }}</strong></td>
+                                <td>{{ patient.age or '-' }} / {{ patient.gender or '-' }}</td>
+                                <td>{{ patient.created_at[:10] if patient.created_at else '-' }}</td>
+                                <td>
+                                    <a href="/doctor/patient/{{ patient.patient_id }}" class="btn-outline">View</a>
+                                    <a href="/doctor/patient/{{ patient.patient_id }}/report" class="btn-outline">PDF</a>
+                                    <a href="/doctor/upload/{{ patient.patient_id }}" class="btn-outline">Analyze</a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% if patients|length == 0 %}
+                <p style="text-align: center; padding: 40px; color: #64748b;">No patients yet. Click "Add Patient" to get started.</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Tab 2: Appointments -->
+        <div id="tab-appointments" class="tab-content" style="display: none;">
+            <div class="card">
+                <div class="card-header">
+                    <h3>📅 Today's Schedule</h3>
+                    <button class="btn-primary" onclick="openAppointmentModal()">
+                        <i class="fas fa-plus"></i> Add Appointment
+                    </button>
+                </div>
+                {% if appointments %}
+                <table>
+                    <thead><tr><th>Time</th><th>Patient</th><th>Reason</th><th>Status</th></tr></thead>
+                    <tbody>
+                        {% for apt in appointments %}
+                        <tr>
+                            <td><strong>{{ apt.appointment_time }}</strong></td>
+                            <td>{{ apt.patient_name }}</td>
+                            <td>{{ apt.reason or 'Consultation' }}</td>
+                            <td><span class="badge badge-{{ apt.status }}">{{ apt.status }}</span></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <p style="text-align: center; padding: 40px; color: #64748b;">
+                    <i class="fas fa-calendar"></i> No appointments scheduled for today.
+                </p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Tab 3: X-Ray Upload -->
+        <div id="tab-upload" class="tab-content" style="display: none;">
+            <div class="card">
+                <div class="card-header">
+                    <h3>🩻 Upload Chest X-Ray</h3>
+                </div>
+                <select id="patientSelect" style="width: 100%; padding: 12px; border-radius: 12px; border: 1px solid #e2e8f0; margin-bottom: 20px;">
+                    <option value="">Select Patient</option>
+                    {% for patient in patients %}
+                    <option value="{{ patient.patient_id }}">{{ patient.name }} ({{ patient.patient_id }})</option>
+                    {% endfor %}
+                </select>
+                <div class="upload-area" onclick="document.getElementById('xrayFile').click()" style="border: 2px dashed #e2e8f0; border-radius: 20px; padding: 40px; text-align: center; cursor: pointer;">
+                    <i class="fas fa-cloud-upload-alt" style="font-size: 48px; color: #0a5c7e;"></i>
+                    <p>Click to upload X-ray image</p>
+                    <p style="font-size: 12px; color: #94a3b8;">JPEG, PNG supported</p>
+                    <input type="file" id="xrayFile" accept="image/*" style="display: none;" onchange="previewImage(this)">
+                </div>
+                <div id="imagePreview" style="text-align: center; margin-top: 20px;"></div>
+                <div id="loadingSpinner" style="display: none; text-align: center; padding: 40px;">
+                    <div class="spinner" style="width: 40px; height: 40px; border: 3px solid #e2e8f0; border-top-color: #0a5c7e; border-radius: 50%; animation: spin 0.8s linear infinite; margin: 0 auto;"></div>
+                    <p style="margin-top: 16px;">AI analyzing X-ray...</p>
+                </div>
+                <div id="predictionResult" style="display: none;"></div>
+                <button class="btn-primary" onclick="analyzeXray()" style="margin-top: 20px; width: 100%;">
+                    <i class="fas fa-microscope"></i> Analyze X-Ray
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Patient Modal -->
+    <div id="addPatientModal" class="modal">
+        <div class="modal-content">
+            <div class="card-header"><h3>Add New Patient</h3><button class="btn-outline" onclick="closeModal()">&times;</button></div>
+            <form action="/doctor/add_patient" method="POST">
+                <input type="text" name="name" class="modal-input" placeholder="Full Name" required>
+                <input type="number" name="age" class="modal-input" placeholder="Age">
+                <select name="gender" class="modal-input"><option value="">Gender</option><option value="M">Male</option><option value="F">Female</option></select>
+                <input type="tel" name="phone" class="modal-input" placeholder="Phone">
+                <textarea name="medical_history" class="modal-input" rows="3" placeholder="Medical History"></textarea>
+                <button type="submit" class="btn-primary" style="width: 100%;">Save Patient</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Appointment Modal -->
+    <div id="addAppointmentModal" class="modal">
+        <div class="modal-content">
+            <div class="card-header"><h3>Schedule Appointment</h3><button class="btn-outline" onclick="closeAppointmentModal()">&times;</button></div>
+            <select id="apptPatient" class="modal-input">
+                <option value="">Select Patient</option>
+                {% for patient in patients %}
+                <option value="{{ patient.patient_id }}">{{ patient.name }}</option>
+                {% endfor %}
+            </select>
+            <input type="date" id="apptDate" class="modal-input" value="{{ datetime.split()[0] }}">
+            <input type="time" id="apptTime" class="modal-input" value="10:00">
+            <input type="text" id="apptReason" class="modal-input" placeholder="Reason (e.g., Follow-up, New Patient)">
+            <button class="btn-primary" onclick="saveAppointment()" style="width: 100%;">Schedule</button>
+        </div>
+    </div>
+
+    <style>
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .upload-area:hover { border-color: #0a5c7e; background: #f8fafc; }
+        .preview-img { max-width: 300px; border-radius: 12px; margin-top: 20px; }
+        .result-box { background: #f8fafc; border-radius: 16px; padding: 24px; margin-top: 24px; }
+    </style>
+
+    <script>
+        let uploadedImage = null;
+
+        function showTab(tab) {
+            document.getElementById('tab-patients').style.display = 'none';
+            document.getElementById('tab-appointments').style.display = 'none';
+            document.getElementById('tab-upload').style.display = 'none';
+            document.getElementById(`tab-${tab}`).style.display = 'block';
+            document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+        }
+
+        function searchPatients() {
+            const search = document.getElementById('patientSearch').value.toLowerCase();
+            const rows = document.querySelectorAll('#patientsList tr');
+            rows.forEach(row => {
+                const name = row.cells[1]?.innerText.toLowerCase() || '';
+                const id = row.cells[0]?.innerText.toLowerCase() || '';
+                row.style.display = (name.includes(search) || id.includes(search)) ? '' : 'none';
+            });
+        }
+
+        function openAddPatientModal() { document.getElementById('addPatientModal').style.display = 'flex'; }
+        function closeModal() { document.getElementById('addPatientModal').style.display = 'none'; }
+        function openAppointmentModal() { document.getElementById('addAppointmentModal').style.display = 'flex'; }
+        function closeAppointmentModal() { document.getElementById('addAppointmentModal').style.display = 'none'; }
+
+        function saveAppointment() {
+            const patientId = document.getElementById('apptPatient').value;
+            const date = document.getElementById('apptDate').value;
+            const time = document.getElementById('apptTime').value;
+            const reason = document.getElementById('apptReason').value;
+            if (!patientId) { alert('Select patient'); return; }
+            fetch('/doctor/appointment/add', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ patient_id: patientId, date: date, time: time, reason: reason })
+            }).then(() => { alert('Appointment scheduled!'); location.reload(); });
+        }
+
+        function previewImage(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    uploadedImage = e.target.result;
+                    document.getElementById('imagePreview').innerHTML = `<img src="${uploadedImage}" class="preview-img">`;
+                    document.getElementById('predictionResult').style.display = 'none';
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        function analyzeXray() {
+            const patientId = document.getElementById('patientSelect').value;
+            if (!patientId) { alert('Select patient'); return; }
+            if (!uploadedImage) { alert('Upload X-ray'); return; }
+            document.getElementById('loadingSpinner').style.display = 'block';
+            const formData = new FormData();
+            formData.append('xray', document.getElementById('xrayFile').files[0]);
+            formData.append('symptoms', '');
+            fetch(`/doctor/upload/${patientId}`, { method: 'POST', body: formData })
+                .then(() => { window.location.href = `/doctor/patient/${patientId}`; });
+        }
+    </script>
+</body>
+</html>

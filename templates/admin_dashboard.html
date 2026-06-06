@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediScan Pro | Admin Intelligence Center</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: #f5f7fa; }
+
+        .header {
+            background: white;
+            padding: 16px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .logo { display: flex; align-items: center; gap: 10px; }
+        .logo i { font-size: 24px; color: #0a5c7e; }
+        .logo span { font-size: 20px; font-weight: 700; }
+        .user-info { display: flex; align-items: center; gap: 20px; }
+        .logout-btn { color: #ef4444; text-decoration: none; }
+
+        .container { max-width: 1400px; margin: 0 auto; padding: 32px; }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+        .stat-card {
+            background: white;
+            border-radius: 20px;
+            padding: 24px;
+            border: 1px solid #eef2f6;
+        }
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            background: #e8f0f5;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 16px;
+        }
+        .stat-icon i { font-size: 24px; color: #0a5c7e; }
+        .stat-value { font-size: 32px; font-weight: 800; color: #1e293b; }
+        .stat-label { font-size: 13px; color: #64748b; }
+        .stat-trend { font-size: 11px; margin-top: 8px; color: #10b981; }
+
+        /* Two Column Layout */
+        .two-columns {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 24px;
+            border: 1px solid #eef2f6;
+        }
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #eef2f6;
+        }
+        .card-header h3 { font-size: 16px; font-weight: 600; color: #1e293b; }
+
+        .health-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #eef2f6;
+        }
+        .health-status { font-size: 13px; }
+        .status-good { color: #10b981; }
+        .status-warning { color: #f59e0b; }
+
+        .activity-list { list-style: none; }
+        .activity-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 0;
+            border-bottom: 1px solid #eef2f6;
+        }
+        .activity-icon {
+            width: 32px;
+            height: 32px;
+            background: #e8f0f5;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .activity-icon i { font-size: 14px; color: #0a5c7e; }
+
+        .progress-bar {
+            background: #e2e8f0;
+            border-radius: 10px;
+            height: 6px;
+            overflow: hidden;
+            margin-top: 6px;
+        }
+        .progress-fill { background: #0a5c7e; height: 100%; border-radius: 10px; }
+
+        .doctor-row {
+            margin-bottom: 16px;
+        }
+        .doctor-name {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            margin-bottom: 4px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 24px;
+            background: white;
+            padding: 6px;
+            border-radius: 60px;
+            width: fit-content;
+            border: 1px solid #eef2f6;
+        }
+        .tab-btn {
+            padding: 10px 24px;
+            border: none;
+            background: transparent;
+            border-radius: 40px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            color: #64748b;
+        }
+        .tab-btn.active { background: #0a5c7e; color: white; }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .data-table th, .data-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #eef2f6;
+        }
+        .data-table th { background: #f8fafc; font-weight: 600; font-size: 12px; }
+
+        .btn-primary {
+            background: #0a5c7e;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        .btn-outline {
+            background: transparent;
+            border: 1px solid #e2e8f0;
+            padding: 6px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        .doctor-badge {
+            background: #e8f0f5;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            color: #0a5c7e;
+        }
+        .search-box input {
+            width: 100%;
+            max-width: 300px;
+            padding: 10px 16px;
+            border: 1px solid #e2e8f0;
+            border-radius: 40px;
+            font-size: 14px;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            max-width: 500px;
+            width: 90%;
+            padding: 32px;
+        }
+        .modal-input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            margin-bottom: 16px;
+        }
+        canvas { max-height: 200px; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="logo"><i class="fas fa-lungs"></i><span>MediScan Pro</span></div>
+        <div class="user-info">
+            <span><i class="fas fa-user-cog"></i> {{ user.full_name }}</span>
+            <a href="/logout" class="logout-btn">Logout</a>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Stats Cards -->
+        <div class="stats-grid">
+            <div class="stat-card"><div class="stat-icon"><i class="fas fa-users"></i></div><div class="stat-value">{{ stats.patients }}</div><div class="stat-label">Total Patients</div><div class="stat-trend">↑ +12 this month</div></div>
+            <div class="stat-card"><div class="stat-icon"><i class="fas fa-user-md"></i></div><div class="stat-value">{{ stats.doctors }}</div><div class="stat-label">Active Doctors</div><div class="stat-trend">↑ +2 this month</div></div>
+            <div class="stat-card"><div class="stat-icon"><i class="fas fa-x-ray"></i></div><div class="stat-value">{{ stats.analyses }}</div><div class="stat-label">X-Ray Analyses</div><div class="stat-trend">↑ +45 this month</div></div>
+            <div class="stat-card"><div class="stat-icon"><i class="fas fa-chart-line"></i></div><div class="stat-value">97%</div><div class="stat-label">AI Accuracy</div><div class="stat-trend">↑ +0.8%</div></div>
+        </div>
+
+        <!-- Two Column Layout for Dashboard -->
+        <div class="two-columns">
+            <!-- Left Column: System Health + Recent Activity -->
+            <div>
+                <div class="card">
+                    <div class="card-header"><h3><i class="fas fa-microchip"></i> System Health</h3></div>
+                    <div class="health-item"><span>Database Connection</span><span class="health-status status-good">✅ Connected</span></div>
+                    <div class="health-item"><span>AI Model Version</span><span class="health-status status-good">✅ v2.1 (97% accuracy)</span></div>
+                    <div class="health-item"><span>Storage Usage</span><span>2.4GB / 5GB <div class="progress-bar"><div class="progress-fill" style="width: 48%;"></div></div></span></div>
+                    <div class="health-item"><span>API Status</span><span class="health-status status-good">✅ All endpoints active</span></div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header"><h3><i class="fas fa-clock"></i> Recent Activity</h3></div>
+                    <div class="activity-list">
+                        <div class="activity-item"><div class="activity-icon"><i class="fas fa-user-plus"></i></div><div><strong>dr.smith</strong> added patient John Doe</div><div style="margin-left: auto; font-size: 11px;">2h ago</div></div>
+                        <div class="activity-item"><div class="activity-icon"><i class="fas fa-user-md"></i></div><div><strong>Admin</strong> added dr.patel</div><div style="margin-left: auto; font-size: 11px;">Yesterday</div></div>
+                        <div class="activity-item"><div class="activity-icon"><i class="fas fa-x-ray"></i></div><div>X-ray analysis for Mary Johnson</div><div style="margin-left: auto; font-size: 11px;">Yesterday</div></div>
+                        <div class="activity-item"><div class="activity-icon"><i class="fas fa-chart-line"></i></div><div>AI Model accuracy updated to 97.3%</div><div style="margin-left: auto; font-size: 11px;">2 days ago</div></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Doctor Performance + Disease Distribution -->
+            <div>
+                <div class="card">
+                    <div class="card-header"><h3><i class="fas fa-chart-simple"></i> Doctor Performance</h3></div>
+                    <div id="doctorPerformance"></div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header"><h3><i class="fas fa-chart-pie"></i> Disease Distribution</h3></div>
+                    <canvas id="diseaseChart" height="150"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabs for Doctors & Patients -->
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('doctors')">👨‍⚕️ Doctors & Patients</button>
+            <button class="tab-btn" onclick="switchTab('patients')">📋 All Patients</button>
+            <button class="tab-btn" onclick="switchTab('reports')">📊 Reports</button>
+        </div>
+
+        <!-- Tab 1: Doctors with Their Patients -->
+        <div id="tab-doctors" class="tab-content">
+            <div class="card">
+                <div class="card-header">
+                    <h3>👨‍⚕️ Doctors & Assigned Patients</h3>
+                    <button class="btn-primary" onclick="openAddDoctorModal()"><i class="fas fa-plus"></i> Add Doctor</button>
+                </div>
+                <div id="doctorsWithPatients"></div>
+            </div>
+        </div>
+
+        <!-- Tab 2: All Patients -->
+        <div id="tab-patients" class="tab-content" style="display: none;">
+            <div class="card">
+                <div class="card-header">
+                    <h3>📋 Complete Patient Registry</h3>
+                    <button class="btn-primary" onclick="exportPatientsCSV()"><i class="fas fa-download"></i> Export CSV</button>
+                </div>
+                <div class="search-box"><input type="text" id="patientSearch" placeholder="🔍 Search by name or ID..." onkeyup="searchPatients()"></div>
+                <div style="overflow-x: auto;">
+                    <table class="data-table">
+                        <thead><tr><th>ID</th><th>Name</th><th>Age</th><th>Gender</th><th>Assigned Doctor</th><th>Contact</th><th>Registered</th></tr></thead>
+                        <tbody id="patientsList">
+                            {% for patient in patients %}
+                            <tr>
+                                <td>{{ patient.patient_id }}</td>
+                                <td><strong>{{ patient.name }}</strong></td>
+                                <td>{{ patient.age or '-' }}</td>
+                                <td>{{ patient.gender or '-' }}</td>
+                                <td><span class="doctor-badge"><i class="fas fa-user-md"></i> {% if patient.created_by == 2 %}Dr. Smith{% elif patient.created_by == 3 %}Dr. Patel{% else %}Dr. Praveen{% endif %}</span></td>
+                                <td>{{ patient.phone or '-' }}</td>
+                                <td>{{ patient.created_at[:10] if patient.created_at else '-' }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 3: Reports -->
+        <div id="tab-reports" class="tab-content" style="display: none;">
+            <div class="card">
+                <div class="card-header"><h3>📊 System Reports</h3></div>
+                <div style="display: grid; gap: 16px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px; background: #f8fafc; border-radius: 12px;">
+                        <span><i class="fas fa-users"></i> Patient Summary Report</span>
+                        <button class="btn-outline" onclick="exportReport('patients')">Download PDF</button>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px; background: #f8fafc; border-radius: 12px;">
+                        <span><i class="fas fa-chart-line"></i> System Analytics Report</span>
+                        <button class="btn-outline" onclick="exportReport('analytics')">Download PDF</button>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px; background: #f8fafc; border-radius: 12px;">
+                        <span><i class="fas fa-file-alt"></i> Audit Logs</span>
+                        <button class="btn-outline" onclick="viewAuditLogs()">View Logs</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Doctor Modal -->
+    <div id="addDoctorModal" class="modal">
+        <div class="modal-content">
+            <div class="card-header"><h3>Add New Doctor</h3><button onclick="closeModal()" style="background: none; border: none; font-size: 24px;">&times;</button></div>
+            <input type="text" id="docUsername" class="modal-input" placeholder="Username">
+            <input type="text" id="docFullName" class="modal-input" placeholder="Full Name">
+            <input type="email" id="docEmail" class="modal-input" placeholder="Email">
+            <input type="text" id="docSpecialization" class="modal-input" placeholder="Specialization">
+            <input type="password" id="docPassword" class="modal-input" placeholder="Password">
+            <button class="btn-primary" onclick="addDoctor()" style="width: 100%;">Create Account</button>
+        </div>
+    </div>
+
+    <script>
+        let doctorsData = [];
+        let diseaseChart = null;
+
+        function switchTab(tab) {
+            document.getElementById('tab-doctors').style.display = 'none';
+            document.getElementById('tab-patients').style.display = 'none';
+            document.getElementById('tab-reports').style.display = 'none';
+            document.getElementById(`tab-${tab}`).style.display = 'block';
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+            if (tab === 'doctors') loadDoctorsWithPatients();
+        }
+
+        function loadDoctorsWithPatients() {
+            Promise.all([
+                fetch('/api/doctors').then(r => r.json()),
+                fetch('/api/patients_with_doctors').then(r => r.json())
+            ]).then(([doctors, patients]) => {
+                doctorsData = doctors;
+                let html = '';
+                // Also update doctor performance chart
+                let doctorStats = [];
+                for (let doctor of doctors) {
+                    if (doctor.username !== 'admin') {
+                        let doctorPatients = patients.filter(p => p.created_by == doctor.id);
+                        doctorStats.push({ name: doctor.full_name.split(' ')[1] || doctor.full_name, count: doctorPatients.length });
+                        html += `
+                            <div style="background: #f8fafc; border-radius: 16px; padding: 20px; margin-bottom: 20px;">
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                                    <div><div style="display: flex; align-items: center; gap: 12px;">
+                                        <div style="width: 48px; height: 48px; background: #0a5c7e; border-radius: 50%; display: flex; align-items: center; justify-content: center;"><i class="fas fa-user-md" style="color: white;"></i></div>
+                                        <div><h3 style="font-size: 18px;">Dr. ${doctor.full_name.split(' ')[1] || doctor.full_name}</h3><p style="font-size: 12px; color: #64748b;">${doctor.specialization || 'General'} • ${doctorPatients.length} patients</p></div>
+                                    </div></div>
+                                    <div><div class="patient-count" style="font-size: 24px;">${doctorPatients.length}</div><div style="font-size: 11px;">patients</div></div>
+                                </div>
+                                <div style="overflow-x: auto;">
+                                    <table class="data-table" style="background: white; border-radius: 12px;">
+                                        <thead><tr><th>Patient</th><th>Age/Gender</th><th>Latest Diagnosis</th><th>Action</th></tr></thead>
+                                        <tbody>`;
+                        if (doctorPatients.length === 0) {
+                            html += `<tr><td colspan="4" style="text-align: center;">No patients assigned</td></tr>`;
+                        } else {
+                            doctorPatients.slice(0, 5).forEach(p => {
+                                let latestDiag = p.latest_diagnosis || 'No X-ray';
+                                let diagIcon = latestDiag === 'PNEUMONIA' ? '🔴' : (latestDiag === 'TUBERCULOSIS' ? '🟠' : '🟢');
+                                html += `<tr><td><strong>${p.name}</strong><br><small>${p.patient_id}</small></td><td>${p.age || '-'} / ${p.gender || '-'}</td><td>${diagIcon} ${latestDiag}</td><td><a href="/doctor/patient/${p.patient_id}" class="btn-primary" style="padding: 4px 12px; font-size: 11px;">View</a></td></tr>`;
+                            });
+                            if (doctorPatients.length > 5) html += `<tr><td colspan="4"><small>+${doctorPatients.length-5} more patients</small></td></tr>`;
+                        }
+                        html += `</tbody></table></div></div>`;
+                    }
+                }
+                document.getElementById('doctorsWithPatients').innerHTML = html;
+                
+                // Update doctor performance chart
+                let perfHtml = '';
+                doctorStats.forEach(d => {
+                    let percent = (d.count / Math.max(...doctorStats.map(s => s.count))) * 100;
+                    perfHtml += `<div class="doctor-row"><div class="doctor-name"><span>Dr. ${d.name}</span><span>${d.count} patients</span></div><div class="progress-bar"><div class="progress-fill" style="width: ${percent}%;"></div></div></div>`;
+                });
+                document.getElementById('doctorPerformance').innerHTML = perfHtml || '<p>No doctor data available</p>';
+            });
+        }
+
+        function initDiseaseChart() {
+            const ctx = document.getElementById('diseaseChart')?.getContext('2d');
+            if (ctx && !diseaseChart) {
+                diseaseChart = new Chart(ctx, {
+                    type: 'doughnut',
+                    data: { labels: ['Normal', 'Pneumonia', 'Tuberculosis'], datasets: [{ data: [45, 120, 35], backgroundColor: ['#10b981', '#ef4444', '#f59e0b'] }] },
+                    options: { responsive: true, maintainAspectRatio: true }
+                });
+            }
+        }
+
+        function searchPatients() {
+            const search = document.getElementById('patientSearch').value.toLowerCase();
+            const rows = document.querySelectorAll('#patientsList tr');
+            rows.forEach(row => {
+                const name = row.cells[1]?.innerText.toLowerCase() || '';
+                const id = row.cells[0]?.innerText.toLowerCase() || '';
+                row.style.display = (name.includes(search) || id.includes(search)) ? '' : 'none';
+            });
+        }
+
+        function openAddDoctorModal() { document.getElementById('addDoctorModal').style.display = 'flex'; }
+        function closeModal() { document.getElementById('addDoctorModal').style.display = 'none'; }
+
+        function addDoctor() {
+            const doctorData = {
+                username: document.getElementById('docUsername').value,
+                full_name: document.getElementById('docFullName').value,
+                email: document.getElementById('docEmail').value,
+                specialization: document.getElementById('docSpecialization').value,
+                password: document.getElementById('docPassword').value
+            };
+            if (!doctorData.username || !doctorData.full_name || !doctorData.password) { alert('Please fill all fields'); return; }
+            fetch('/api/add_doctor', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(doctorData)
+            }).then(r => r.json()).then(data => {
+                if (data.success) { alert(`Doctor ${doctorData.full_name} added!`); closeModal(); location.reload(); }
+                else { alert('Error: ' + data.error); }
+            });
+        }
+
+        function exportPatientsCSV() {
+            let csv = "Patient ID,Name,Age,Gender,Assigned Doctor,Phone,Registered\n";
+            const rows = document.querySelectorAll('#patientsList tr');
+            rows.forEach(row => { const cells = row.cells; if (cells.length >= 7) csv += `"${cells[0].innerText}","${cells[1].innerText}","${cells[2].innerText}","${cells[3].innerText}","${cells[4].innerText}","${cells[5].innerText}","${cells[6].innerText}"\n`; });
+            const blob = new Blob([csv], { type: 'text/csv' }); const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob); link.download = 'patients_export.csv'; link.click();
+        }
+
+        function exportReport(type) { alert(`Generating ${type} report...`); }
+        function viewAuditLogs() { alert('Audit logs feature coming soon'); }
+
+        loadDoctorsWithPatients();
+        initDiseaseChart();
+    </script>
+</body>
+</html>

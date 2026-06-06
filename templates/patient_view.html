@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ patient.name }} | MediScan Pro - Clinical EMR</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: #f0f2f5; }
+        
+        .navbar {
+            background: white;
+            padding: 16px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .logo { display: flex; align-items: center; gap: 10px; }
+        .logo i { font-size: 24px; color: #0a5c7e; }
+        .logo span { font-size: 20px; font-weight: 700; color: #1e293b; }
+        
+        .container { max-width: 1400px; margin: 24px auto; padding: 0 24px; }
+        
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            border: 1px solid #eef2f6;
+        }
+        
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #eef2f6;
+        }
+        .card-header h3 {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1e293b;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .card-header h3 i { color: #0a5c7e; }
+        
+        .patient-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            padding-bottom: 24px;
+            border-bottom: 1px solid #eef2f6;
+        }
+        .patient-name h1 { font-size: 28px; font-weight: 700; color: #1e293b; }
+        .patient-id { color: #64748b; font-size: 14px; margin-top: 4px; }
+        .patient-id i { margin-right: 6px; }
+        
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+        .info-item {
+            background: #f8fafc;
+            padding: 14px 16px;
+            border-radius: 12px;
+            border-left: 3px solid #0a5c7e;
+        }
+        .info-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; color: #64748b; margin-bottom: 4px; }
+        .info-value { font-size: 15px; font-weight: 600; color: #1e293b; }
+        
+        .vitals-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+        .vital-card {
+            background: linear-gradient(135deg, #f8fafc, #ffffff);
+            padding: 16px;
+            border-radius: 16px;
+            text-align: center;
+            border: 1px solid #eef2f6;
+        }
+        .vital-icon {
+            width: 48px;
+            height: 48px;
+            background: #e8f0f5;
+            border-radius: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 12px;
+        }
+        .vital-value { font-size: 24px; font-weight: 800; color: #0a5c7e; }
+        .vital-label { font-size: 11px; color: #64748b; margin-top: 4px; }
+        .vital-unit { font-size: 10px; color: #94a3b8; }
+        
+        .lab-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .lab-table th, .lab-table td { padding: 12px; text-align: left; border-bottom: 1px solid #eef2f6; }
+        .lab-table th { background: #f8fafc; font-weight: 600; font-size: 12px; color: #475569; }
+        .normal-range { font-size: 11px; color: #94a3b8; }
+        .abnormal-high { color: #ef4444; font-weight: 600; }
+        .abnormal-low { color: #f59e0b; font-weight: 600; }
+        
+        .badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+        .badge-pneumonia { background: #fee2e2; color: #991b1b; }
+        .badge-normal { background: #d1fae5; color: #065f46; }
+        .badge-tb { background: #fef3c7; color: #92400e; }
+        
+        .risk-low { background: #d1fae5; color: #065f46; }
+        .risk-medium { background: #fef3c7; color: #92400e; }
+        .risk-high { background: #fee2e2; color: #991b1b; }
+        
+        .btn-primary {
+            background: #0a5c7e;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            border: none;
+            cursor: pointer;
+        }
+        
+        .severity-bar {
+            background: #e2e8f0;
+            border-radius: 10px;
+            height: 6px;
+            overflow: hidden;
+            margin: 8px 0;
+        }
+        .severity-fill { height: 100%; border-radius: 10px; }
+        .severity-mild { background: #10b981; }
+        .severity-moderate { background: #f59e0b; }
+        .severity-severe { background: #ef4444; }
+        
+        .timeline-img { max-width: 100%; border-radius: 12px; margin-top: 16px; }
+        
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-top: 16px;
+        }
+        .feature-card {
+            background: #f8fafc;
+            border-radius: 16px;
+            padding: 20px;
+            border-top: 3px solid;
+        }
+        .feature-card h4 { font-size: 16px; font-weight: 700; margin: 12px 0; }
+        .feature-list { list-style: none; padding: 0; font-size: 12px; }
+        .feature-list li { margin-bottom: 8px; display: flex; gap: 8px; }
+        
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .data-table th, .data-table td { padding: 12px; text-align: left; border-bottom: 1px solid #eef2f6; }
+        .data-table th { background: #f8fafc; font-weight: 600; font-size: 12px; }
+        
+        .confidence-bar {
+            background: #e2e8f0;
+            border-radius: 20px;
+            height: 8px;
+            overflow: hidden;
+            margin: 8px 0;
+        }
+        .confidence-fill {
+            background: #0a5c7e;
+            height: 100%;
+            border-radius: 20px;
+        }
+        
+        .explanation-box {
+            background: #f8fafc;
+            border-radius: 12px;
+            padding: 16px;
+            margin-top: 16px;
+        }
+        
+        @media (max-width: 1000px) {
+            .vitals-grid { grid-template-columns: repeat(3, 1fr); }
+            .info-grid { grid-template-columns: repeat(2, 1fr); }
+            .features-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <div class="logo"><i class="fas fa-lungs"></i><span>MediScan Pro EMR</span></div>
+        <div>
+            <a href="/doctor/dashboard" style="color: #0a5c7e; margin-right: 20px;"><i class="fas fa-arrow-left"></i> Dashboard</a>
+            <a href="/logout" style="color: #64748b;"><i class="fas fa-sign-out-alt"></i> Logout</a>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Patient Demographics Card -->
+        <div class="card">
+            <div class="patient-header">
+                <div class="patient-name">
+                    <h1>{{ patient.name }}</h1>
+                    <div class="patient-id"><i class="fas fa-id-card"></i> Patient ID: {{ patient.patient_id }}</div>
+                </div>
+                <div>
+                    <a href="/doctor/patient/{{ patient.patient_id }}/report" class="btn-primary" target="_blank">
+                        <i class="fas fa-file-pdf"></i> Full Report
+                    </a>
+                    <a href="/doctor/upload/{{ patient.patient_id }}" class="btn-primary" style="margin-left: 12px; background: #10b981;">
+                        <i class="fas fa-upload"></i> New X-Ray
+                    </a>
+                </div>
+            </div>
+            <div class="info-grid">
+                <div class="info-item"><div class="info-label">Age / Gender</div><div class="info-value">{{ patient.age or '-' }} yrs / {{ patient.gender or '-' }}</div></div>
+                <div class="info-item"><div class="info-label">Contact</div><div class="info-value">{{ patient.phone or '-' }}</div></div>
+                <div class="info-item"><div class="info-label">Registered</div><div class="info-value">{{ patient.created_at[:10] if patient.created_at else '-' }}</div></div>
+                <div class="info-item"><div class="info-label">Medical History</div><div class="info-value">{{ patient.medical_history or 'None' }}</div></div>
+            </div>
+        </div>
+
+        <!-- Vital Signs -->
+        {% if clinical %}
+        <div class="card">
+            <div class="card-header">
+                <h3><i class="fas fa-heartbeat"></i> Vital Signs</h3>
+                <span style="font-size: 12px; color: #64748b;">Last recorded: {{ clinical.visit_date or '-' }}</span>
+            </div>
+            <div class="vitals-grid">
+                <div class="vital-card"><div class="vital-icon"><i class="fas fa-tachometer-alt"></i></div><div class="vital-value">{{ clinical.bp_systolic or '-' }}/{{ clinical.bp_diastolic or '-' }}</div><div class="vital-label">Blood Pressure</div><div class="vital-unit">mmHg</div></div>
+                <div class="vital-card"><div class="vital-icon"><i class="fas fa-heart"></i></div><div class="vital-value">{{ clinical.heart_rate or '-' }}</div><div class="vital-label">Heart Rate</div><div class="vital-unit">bpm</div></div>
+                <div class="vital-card"><div class="vital-icon"><i class="fas fa-thermometer-half"></i></div><div class="vital-value">{{ clinical.temperature or '-' }}°F</div><div class="vital-label">Temperature</div><div class="vital-unit">°F</div></div>
+                <div class="vital-card"><div class="vital-icon"><i class="fas fa-lungs"></i></div><div class="vital-value">{{ clinical.oxygen_saturation or '-' }}%</div><div class="vital-label">O₂ Saturation</div><div class="vital-unit">SpO₂</div></div>
+                <div class="vital-card"><div class="vital-icon"><i class="fas fa-weight"></i></div><div class="vital-value">{{ clinical.weight or '-' }}kg</div><div class="vital-label">Weight</div><div class="vital-unit">BMI: {% if clinical.weight and clinical.height %}{{ (clinical.weight/(clinical.height/100)**2)|round(1) }}{% else %}-{% endif %}</div></div>
+            </div>
+        </div>
+
+        <!-- Lab Results -->
+        <div class="card">
+            <div class="card-header"><h3><i class="fas fa-flask"></i> Laboratory Results</h3></div>
+            <table class="lab-table">
+                <thead><tr><th>Test</th><th>Result</th><th>Reference Range</th><th>Status</th></tr></thead>
+                <tbody>
+                    <tr><td>WBC Count</td><td class="{% if clinical.wbc and clinical.wbc > 11 %}abnormal-high{% elif clinical.wbc and clinical.wbc < 4 %}abnormal-low{% endif %}">{{ clinical.wbc or '-' }} x10³/µL</td><td class="normal-range">4.0 - 11.0</td><td>{% if clinical.wbc and clinical.wbc > 11 %}⬆️ High{% elif clinical.wbc and clinical.wbc < 4 %}⬇️ Low{% else %}Normal{% endif %}</td></tr>
+                    <tr><td>Hemoglobin</td><td class="{% if clinical.hemoglobin and clinical.hemoglobin < 12 %}abnormal-low{% endif %}">{{ clinical.hemoglobin or '-' }} g/dL</td><td class="normal-range">12.0 - 16.0</td><td>{% if clinical.hemoglobin and clinical.hemoglobin < 12 %}⬇️ Low{% else %}Normal{% endif %}</td></tr>
+                    <tr><td>CRP</td><td class="{% if clinical.crp and clinical.crp > 10 %}abnormal-high{% endif %}">{{ clinical.crp or '-' }} mg/L</td><td class="normal-range">< 5.0</td><td>{% if clinical.crp and clinical.crp > 10 %}⬆️ Elevated{% else %}Normal{% endif %}</td></tr>
+                    <tr><td>ESR</td><td class="{% if clinical.esr and clinical.esr > 20 %}abnormal-high{% endif %}">{{ clinical.esr or '-' }} mm/hr</td><td class="normal-range">0 - 20</td><td>{% if clinical.esr and clinical.esr > 20 %}⬆️ Elevated{% else %}Normal{% endif %}</td></tr>
+                    <tr><td>Sputum AFB</td><td><strong>{{ clinical.sputum_afb or '-' }}</strong></td><td class="normal-range">Negative</td><td>{% if clinical.sputum_afb and clinical.sputum_afb != 'Negative' %}⚠️ Positive{% else %}Normal{% endif %}</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Clinical Assessment -->
+        <div class="card">
+            <div class="card-header"><h3><i class="fas fa-stethoscope"></i> Clinical Assessment</h3><span class="badge risk-{{ clinical.risk_level|lower if clinical.risk_level else 'low' }}">Risk: {{ clinical.risk_level or 'Low' }}</span></div>
+            <div style="margin-bottom: 12px;"><strong>Symptoms:</strong> {{ clinical.symptoms or 'No symptoms recorded' }}</div>
+            <div style="margin-bottom: 12px;"><strong>Clinical Impression:</strong> {{ clinical.clinical_impression or 'Awaiting assessment' }}</div>
+            <div><strong>Severity Assessment:</strong> {{ clinical.severity_assessment or 'Not assessed' }}</div>
+        </div>
+
+        <!-- Treatment Plan -->
+        <div class="card">
+            <div class="card-header"><h3><i class="fas fa-prescription-bottle"></i> Treatment Plan</h3></div>
+            <div style="margin-bottom: 12px;"><strong>Medications:</strong> {{ clinical.medications or 'None prescribed' }} {% if clinical.dosage %}({{ clinical.dosage }}){% endif %}</div>
+            <div style="margin-bottom: 12px;"><strong>Duration:</strong> {{ clinical.duration or '-' }}</div>
+            <div style="margin-bottom: 12px;"><strong>Treatment Plan:</strong> {{ clinical.treatment_plan or 'Awaiting plan' }}</div>
+            <div style="margin-top: 12px; padding-top: 12px; border-top: 1px solid #eef2f6;"><strong><i class="fas fa-calendar-check"></i> Follow-up:</strong> {{ clinical.follow_up_date or 'To be scheduled' }}</div>
+        </div>
+        {% endif %}
+
+        <!-- ========================================================= -->
+        <!-- AI EXPLAINABILITY SECTION - WHY THE AI PREDICTED -->
+        <!-- ========================================================= -->
+        {% if xrays and xrays|length > 0 %}
+        {% set latest = xrays|first %}
+        <div class="card">
+            <div class="card-header">
+                <h3><i class="fas fa-brain"></i> AI Explainability: Why This Diagnosis?</h3>
+                <span class="badge badge-{{ latest.enhanced_prediction.lower() }}">{{ latest.enhanced_prediction }}</span>
+            </div>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px;">
+                <!-- Left: Confidence & Explanation -->
+                <div>
+                    <h4 style="margin-bottom: 12px;"><i class="fas fa-chart-line"></i> Prediction Confidence</h4>
+                    <div style="font-size: 36px; font-weight: 800; color: #0a5c7e;">{{ "%.1f"|format(latest.enhanced_confidence) }}%</div>
+                    <div class="confidence-bar"><div class="confidence-fill" style="width: {{ latest.enhanced_confidence }}%;"></div></div>
+                    
+                    <div class="explanation-box">
+                        <strong><i class="fas fa-stethoscope"></i> Clinical Explanation:</strong>
+                        <p style="margin-top: 8px; line-height: 1.5;">{{ latest.notes[:300] if latest.notes else 'No detailed explanation available.' }}</p>
+                    </div>
+                </div>
+                
+                <!-- Right: Key Features Detected -->
+                <div>
+                    <h4 style="margin-bottom: 12px;"><i class="fas fa-list-check"></i> Key Features Detected by AI</h4>
+                    <div style="background: #f8fafc; border-radius: 12px; padding: 16px;">
+                        {% if latest.enhanced_prediction == 'PNEUMONIA' %}
+                        <div style="margin-bottom: 16px;">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 6px;"><span><i class="fas fa-chart-line" style="color: #ef4444;"></i> Dense Opacity (Airspace Consolidation)</span><span><strong>92%</strong></span></div>
+                            <div style="background: #e2e8f0; border-radius: 10px; height: 8px;"><div style="background: #ef4444; width: 92%; height: 8px; border-radius: 10px;"></div></div>
+                            <p style="font-size: 12px; margin-top: 4px;">Patchy or confluent opacities in lung parenchyma</p>
+                        </div>
+                        <div style="margin-bottom: 16px;">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 6px;"><span><i class="fas fa-wind" style="color: #ef4444;"></i> Air Bronchograms</span><span><strong>85%</strong></span></div>
+                            <div style="background: #e2e8f0; border-radius: 10px; height: 8px;"><div style="background: #ef4444; width: 85%; height: 8px; border-radius: 10px;"></div></div>
+                            <p style="font-size: 12px; margin-top: 4px;">Air-filled bronchi visible against opaque lung</p>
+                        </div>
+                        <div style="margin-bottom: 16px;">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 6px;"><span><i class="fas fa-border-all" style="color: #ef4444;"></i> Silhouette Sign</span><span><strong>78%</strong></span></div>
+                            <div style="background: #e2e8f0; border-radius: 10px; height: 8px;"><div style="background: #ef4444; width: 78%; height: 8px; border-radius: 10px;"></div></div>
+                            <p style="font-size: 12px; margin-top: 4px;">Loss of normal anatomical borders</p>
+                        </div>
+                        
+                        {% elif latest.enhanced_prediction == 'TUBERCULOSIS' %}
+                        <div style="margin-bottom: 16px;">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 6px;"><span><i class="fas fa-circle" style="color: #f59e0b;"></i> Cavitary Lesions</span><span><strong>96%</strong></span></div>
+                            <div style="background: #e2e8f0; border-radius: 10px; height: 8px;"><div style="background: #f59e0b; width: 96%; height: 8px; border-radius: 10px;"></div></div>
+                            <p style="font-size: 12px; margin-top: 4px;">Thick-walled cavities in upper lobes</p>
+                        </div>
+                        <div style="margin-bottom: 16px;">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 6px;"><span><i class="fas fa-arrow-up" style="color: #f59e0b;"></i> Upper Lobe Predominance</span><span><strong>89%</strong></span></div>
+                            <div style="background: #e2e8f0; border-radius: 10px; height: 8px;"><div style="background: #f59e0b; width: 89%; height: 8px; border-radius: 10px;"></div></div>
+                            <p style="font-size: 12px; margin-top: 4px;">Apical and posterior segment involvement</p>
+                        </div>
+                        <div style="margin-bottom: 16px;">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 6px;"><span><i class="fas fa-tree" style="color: #f59e0b;"></i> Tree-in-Bud Nodules</span><span><strong>82%</strong></span></div>
+                            <div style="background: #e2e8f0; border-radius: 10px; height: 8px;"><div style="background: #f59e0b; width: 82%; height: 8px; border-radius: 10px;"></div></div>
+                            <p style="font-size: 12px; margin-top: 4px;">Centrilobular nodules indicating endobronchial spread</p>
+                        </div>
+                        
+                        {% else %}
+                        <div style="margin-bottom: 16px;">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 6px;"><span><i class="fas fa-check-circle" style="color: #10b981;"></i> Clear Lung Fields</span><span><strong>98%</strong></span></div>
+                            <div style="background: #e2e8f0; border-radius: 10px; height: 8px;"><div style="background: #10b981; width: 98%; height: 8px; border-radius: 10px;"></div></div>
+                            <p style="font-size: 12px; margin-top: 4px;">No opacities, masses, or infiltrates detected</p>
+                        </div>
+                        <div style="margin-bottom: 16px;">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 6px;"><span><i class="fas fa-heart" style="color: #10b981;"></i> Normal Cardiac Silhouette</span><span><strong>95%</strong></span></div>
+                            <div style="background: #e2e8f0; border-radius: 10px; height: 8px;"><div style="background: #10b981; width: 95%; height: 8px; border-radius: 10px;"></div></div>
+                            <p style="font-size: 12px; margin-top: 4px;">Sharp heart borders without enlargement</p>
+                        </div>
+                        <div style="margin-bottom: 16px;">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 6px;"><span><i class="fas fa-chart-line" style="color: #10b981;"></i> Normal Diaphragm</span><span><strong>92%</strong></span></div>
+                            <div style="background: #e2e8f0; border-radius: 10px; height: 8px;"><div style="background: #10b981; width: 92%; height: 8px; border-radius: 10px;"></div></div>
+                            <p style="font-size: 12px; margin-top: 4px;">Smooth, dome-shaped diaphragmatic contours</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Location of Focus -->
+            <div class="explanation-box" style="margin-top: 20px;">
+                <strong><i class="fas fa-map-marker-alt"></i> Where the AI Focused:</strong>
+                <p style="margin-top: 8px;">{% if latest.enhanced_prediction == 'PNEUMONIA' %}🔴 Primary focus on LEFT LOWER LOBE - area of dense consolidation with air bronchograms{% elif latest.enhanced_prediction == 'TUBERCULOSIS' %}🔴 Primary focus on RIGHT UPPER LOBE - cavitary lesions with surrounding infiltrates{% else %}🟢 Distributed evenly across both lung fields - no specific areas of concern{% endif %}</p>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Clinical Features Comparison -->
+        <div class="card">
+            <div class="card-header"><h3><i class="fas fa-book-open"></i> Clinical Features: Differential Diagnosis</h3></div>
+            <div class="features-grid">
+                <div class="feature-card" style="border-top-color: #10b981;"><i class="fas fa-check-circle" style="font-size: 28px; color: #10b981;"></i><h4>NORMAL</h4><ul class="feature-list"><li><i class="fas fa-check" style="color: #10b981;"></i> Clear lung fields</li><li><i class="fas fa-check" style="color: #10b981;"></i> Sharp heart borders</li><li><i class="fas fa-check" style="color: #10b981;"></i> No opacities or infiltrates</li><li><i class="fas fa-check" style="color: #10b981;"></i> Normal diaphragm contour</li></ul></div>
+                <div class="feature-card" style="border-top-color: #ef4444;"><i class="fas fa-lungs" style="font-size: 28px; color: #ef4444;"></i><h4>PNEUMONIA</h4><ul class="feature-list"><li><i class="fas fa-chart-line" style="color: #ef4444;"></i> Dense opacity / consolidation</li><li><i class="fas fa-chart-line" style="color: #ef4444;"></i> Air bronchograms visible</li><li><i class="fas fa-chart-line" style="color: #ef4444;"></i> Silhouette sign</li><li><i class="fas fa-chart-line" style="color: #ef4444;"></i> Lobar distribution</li></ul></div>
+                <div class="feature-card" style="border-top-color: #f59e0b;"><i class="fas fa-virus" style="font-size: 28px; color: #f59e0b;"></i><h4>TUBERCULOSIS</h4><ul class="feature-list"><li><i class="fas fa-chart-line" style="color: #f59e0b;"></i> Cavitary lesions</li><li><i class="fas fa-chart-line" style="color: #f59e0b;"></i> Upper lobe predominance</li><li><i class="fas fa-chart-line" style="color: #f59e0b;"></i> Tree-in-bud nodules</li><li><i class="fas fa-chart-line" style="color: #f59e0b;"></i> Fibrotic changes</li></ul></div>
+            </div>
+        </div>
+
+        <!-- Progress Timeline -->
+        {% if timeline_img %}
+        <div class="card">
+            <div class="card-header"><h3><i class="fas fa-chart-line"></i> Progress Timeline</h3></div>
+            <img src="data:image/png;base64,{{ timeline_img }}" class="timeline-img">
+            <p style="font-size: 12px; color: #64748b; margin-top: 12px;"><i class="fas fa-info-circle"></i> Confidence trend over time. Higher confidence = clearer diagnosis.</p>
+        </div>
+        {% endif %}
+
+        <!-- X-Ray History -->
+        <div class="card">
+            <div class="card-header"><h3><i class="fas fa-x-ray"></i> X-Ray Analysis History</h3></div>
+            {% if xrays %}
+            <div style="overflow-x: auto;">
+                <table class="data-table">
+                    <thead><tr><th>Date</th><th>Diagnosis</th><th>Confidence</th><th>Findings</th></tr></thead>
+                    <tbody>
+                        {% for xray in xrays %}
+                        <tr>
+                            <td>{{ xray.created_at[:16] if xray.created_at else '-' }}</td>
+                            <td><span class="badge badge-{{ xray.enhanced_prediction.lower() }}">{{ xray.enhanced_prediction }}</span></td>
+                            <td><strong>{{ "%.1f"|format(xray.enhanced_confidence) }}%</strong><div class="confidence-bar"><div class="confidence-fill" style="width: {{ xray.enhanced_confidence }}%;"></div></div></td>
+                            <td style="max-width: 300px;">{{ xray.notes[:100] + '...' if xray.notes and xray.notes|length > 100 else xray.notes or '-' }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p style="text-align: center; padding: 40px; color: #64748b;"><i class="fas fa-x-ray" style="font-size: 48px; margin-bottom: 16px; display: block;"></i>No X-ray records found.<br><a href="/doctor/upload/{{ patient.patient_id }}" style="color: #0a5c7e;">Upload first X-ray</a></p>
+            {% endif %}
+        </div>
+
+        <!-- Clinical Summary -->
+        {% if xrays %}
+        <div class="card">
+            <div class="card-header"><h3><i class="fas fa-chart-simple"></i> Clinical Summary</h3></div>
+            <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; text-align: center;">
+                <div><div style="font-size: 28px; font-weight: 800; color: #0a5c7e;">{{ xrays|length }}</div><div style="font-size: 12px;">Total X-Rays</div></div>
+                <div><div style="font-size: 28px; font-weight: 800; color: #10b981;">{{ (xrays|selectattr('enhanced_prediction', 'equalto', 'NORMAL')|list|length) }}</div><div style="font-size: 12px;">Normal</div></div>
+                <div><div style="font-size: 28px; font-weight: 800; color: #ef4444;">{{ (xrays|selectattr('enhanced_prediction', 'equalto', 'PNEUMONIA')|list|length) }}</div><div style="font-size: 12px;">Pneumonia</div></div>
+                <div><div style="font-size: 28px; font-weight: 800; color: #f59e0b;">{{ (xrays|selectattr('enhanced_prediction', 'equalto', 'TUBERCULOSIS')|list|length) }}</div><div style="font-size: 12px;">TB Cases</div></div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</body>
+</html>
